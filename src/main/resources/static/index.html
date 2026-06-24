@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Socks CRUD</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        input { margin: 4px; padding: 5px; }
+        button { margin: 5px; padding: 6px 10px; }
+
+        #statusBox {
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid black;
+            font-weight: bold;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Socks CRUD</h1>
+
+<!-- STATUS -->
+<div id="statusBox">HTTP Status: -</div>
+
+<hr>
+
+<!-- CREATE -->
+<h3>Create (/add)</h3>
+<input id="cName" placeholder="name">
+<input id="cMaterial" placeholder="material name">
+<input id="cSize" placeholder="size name">
+<input id="cSex" placeholder="sex name">
+<button onclick="createSocks()">Create</button>
+
+<hr>
+
+<!-- GET -->
+<h3>Get All (/socks)</h3>
+<button onclick="getAll()">Load</button>
+<pre id="getOutput"></pre>
+
+<hr>
+
+<!-- UPDATE -->
+<h3>Update (/update)</h3>
+<input id="uName" placeholder="name">
+<input id="uMaterial" placeholder="material name">
+<input id="uSize" placeholder="size name">
+<input id="uSex" placeholder="sex name">
+<button onclick="updateSocks()">Update</button>
+
+<hr>
+
+<!-- DELETE -->
+<h3>Delete (/delete/{id})</h3>
+<input id="dId" placeholder="id">
+<button onclick="deleteSocks()">Delete</button>
+
+<pre id="deleteOutput"></pre>
+
+<script>
+
+    /* BASE URLS (IMPORTANT: matches your controller exactly) */
+    const GET_URL = "/socks";
+    const ADD_URL = "/add";
+    const UPDATE_URL = "/update";
+    const DELETE_URL = "/delete";
+
+    /* STATUS */
+    function setStatus(response) {
+        document.getElementById("statusBox").innerText =
+            "HTTP Status: " + response.status + " " + response.statusText;
+        return response;
+    }
+
+    /* CREATE */
+    function createSocks() {
+        fetch(ADD_URL, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: document.getElementById("cName").value,
+                materialName: document.getElementById("cMaterial").value,
+                sizeName: document.getElementById("cSize").value,
+                sexName: document.getElementById("cSex").value
+            })
+        })
+            .then(setStatus)
+            .then(r => {
+                if (r.status !== 201) return r.text();
+                return "Created";
+            })
+            .then(data => alert(data));
+    }
+
+    /* GET ALL */
+    function getAll() {
+        fetch(GET_URL)
+            .then(setStatus)
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById("getOutput").innerText =
+                    JSON.stringify(data, null, 2);
+            });
+    }
+
+    /* UPDATE */
+    function updateSocks() {
+        fetch(UPDATE_URL, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: document.getElementById("uName").value,
+                materialName: document.getElementById("uMaterial").value,
+                sizeName: document.getElementById("uSize").value,
+                sexName: document.getElementById("uSex").value
+            })
+        })
+            .then(setStatus)
+            .then(r => {
+                if (r.status !== 204) return r.text();
+                return "Updated";
+            })
+            .then(data => alert(data));
+    }
+
+    /* DELETE */
+    function deleteSocks() {
+        const id = document.getElementById("dId").value;
+
+        fetch(DELETE_URL + "/" + id, {
+            method: "DELETE"
+        })
+            .then(setStatus)
+            .then(r => {
+                if (r.status !== 204) return r.text();
+                return "Deleted";
+            })
+            .then(data => {
+                document.getElementById("deleteOutput").innerText =
+                    data + " ID: " + id;
+            });
+    }
+
+</script>
+
+</body>
+</html>
